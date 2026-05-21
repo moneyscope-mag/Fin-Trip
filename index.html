@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial Trip | 유학 금융 솔루션</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* ===== 디자인 토큰 : 파스텔 블루 팔레트 ===== */
+    :root {
+      --primary: #5A9FD4;
+      --primary-dark: #3B80B8;
+      --primary-light: #82BFED;
+      --accent: #A8D4F5;
+      --mint: #EBF5FF;
+      --ink: #1B3D5C;
+      --text: #2D4F6C;
+      --muted: #7A9DB8;
+      --line: rgba(90, 159, 212, 0.13);
+      --bg: #F3F9FF;
+      --card: #FFFFFF;
+      --shadow: 0 16px 48px rgba(59, 128, 184, 0.13);
+      --soft-shadow: 0 2px 12px rgba(90, 159, 212, 0.10);
+      --radius: 14px;
+      --ease: 0.22s ease;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      font-family: "Noto Sans KR", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    button, input { font: inherit; }
+    button { border: 0; cursor: pointer; }
+    a { color: inherit; }
+
+    /* ===== 공통 컴포넌트 ===== */
+    .app { display: none; min-height: 100vh; overflow-x: hidden; }
+    .app.is-ready { display: block; }
+    .container { width: min(1160px, calc(100% - 32px)); margin: 0 auto; padding: clamp(24px, 5vw, 52px) 0; }
+    .page { display: none; min-height: calc(100vh - 64px); animation: fadeUp 0.36s ease both; }
+    .page.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.48s ease, transform 0.48s ease; }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+    .card {
+      border: 1px solid rgba(90, 159, 212, 0.14);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease);
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: rgba(90, 159, 212, 0.28); }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-bottom: 14px; padding: 5px 14px;
+      border: 1.5px solid rgba(90, 159, 212, 0.28);
+      border-radius: 999px;
+      background: var(--mint);
+      color: var(--primary-dark);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+    }
+    h1, h2, h3 { color: var(--ink); line-height: 1.25; }
+    h1 { max-width: 760px; margin-bottom: 14px; font-size: clamp(30px, 5vw, 56px); font-weight: 800; }
+    .hero h1 { white-space: nowrap; max-width: none; font-size: clamp(26px, 4.2vw, 52px); }
+    h2 { margin-bottom: 8px; font-size: clamp(22px, 3vw, 34px); font-weight: 800; }
+    h3 { margin-bottom: 6px; font-size: 17px; font-weight: 700; }
+    .lead { max-width: 640px; color: rgba(220, 238, 255, 0.92); font-size: clamp(14px, 1.7vw, 16px); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
+    .section-head p { max-width: 560px; color: var(--muted); font-size: 14px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 46px; padding: 11px 26px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #3B80B8 0%, #5A9FD4 60%, #72B5E6 100%);
+      color: white; font-weight: 700; font-size: 14px;
+      box-shadow: 0 3px 14px rgba(90, 159, 212, 0.35);
+      transition: transform var(--ease), box-shadow var(--ease), filter var(--ease);
+      border: 0;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 6px 24px rgba(90, 159, 212, 0.48); }
+    .btn.secondary { background: rgba(255,255,255,0.15); color: white; border: 1.5px solid rgba(255,255,255,0.32); box-shadow: none; }
+    .btn.secondary:hover { background: rgba(255,255,255,0.24); border-color: rgba(255,255,255,0.48); }
+    .btn.wide { width: 100%; }
+
+    /* ===== 로그인 화면 ===== */
+    .login-screen {
+      min-height: 100vh;
+      display: grid; place-items: center;
+      padding: 28px; position: relative; overflow: hidden;
+      background: linear-gradient(145deg, #3768A8 0%, #4A85C4 45%, #5E9ED6 80%, #72B2E4 100%);
+    }
+    .login-screen.is-hidden { display: none; }
+    .fx-graph {
+      position: absolute; inset: 0; opacity: 0.12;
+      background:
+        repeating-linear-gradient(90deg, rgba(220,240,255,0.18) 0 1px, transparent 1px 72px),
+        repeating-linear-gradient(0deg, rgba(220,240,255,0.10) 0 1px, transparent 1px 56px);
+    }
+    .fx-line {
+      position: absolute; left: -8%; right: -8%; top: 46%; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), rgba(255,255,255,0.3), transparent);
+      transform: rotate(-7deg);
+      filter: blur(0.5px);
+      animation: drift 6s ease-in-out infinite alternate;
+    }
+    @keyframes drift { from { translate: -18px -7px; } to { translate: 20px 8px; } }
+
+    .login-card {
+      position: relative; z-index: 2;
+      width: min(400px, 100%); padding: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 20px 60px rgba(30, 70, 120, 0.22);
+      backdrop-filter: blur(28px);
+      color: white;
+      animation: fadeUp 0.45s ease both;
+    }
+    .login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+    .brand-mark {
+      width: 40px; height: 40px; display: grid; place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(200,230,255,0.8));
+      color: var(--primary-dark); font-weight: 800; font-size: 13px;
+    }
+    .login-card h1 { color: white; font-size: 26px; margin-bottom: 6px; }
+    .login-card p { color: rgba(210, 232, 255, 0.85); margin-bottom: 20px; font-size: 14px; }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .field input {
+      width: 100%; min-height: 46px; padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: white; color: var(--ink); outline: none;
+    }
+    .field input::placeholder { color: #A8BDD0; }
+    .field input:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(90, 159, 212, 0.15); }
+
+    /* ===== 상단 내비게이션 ===== */
+    .navbar {
+      position: sticky; top: 0; z-index: 30;
+      min-height: 60px; padding: 8px clamp(16px, 5vw, 52px);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      border-bottom: 1px solid rgba(90, 159, 212, 0.12);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 1px 16px rgba(90, 159, 212, 0.08);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--primary-dark); font-weight: 800; cursor: pointer; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1; }
+    .nav-links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      padding: 6px 13px; border-radius: 999px;
+      background: transparent; color: var(--muted);
+      font-size: 13px; font-weight: 700; white-space: nowrap;
+      transition: background var(--ease), color var(--ease);
+    }
+    .nav-btn:hover { background: var(--mint); color: var(--primary-dark); }
+    .nav-btn.active { background: linear-gradient(135deg, #D6EEFF, #E8F4FF); color: var(--primary-dark); }
+
+    /* ===== Hero와 환율 박스 ===== */
+    .hero {
+      padding: 88px 0 80px;
+      background: linear-gradient(140deg, #2E6AA8 0%, #3E80BE 38%, #5098D4 68%, #62AAE0 100%);
+      color: white; overflow: hidden; position: relative;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 34px 34px;
+      pointer-events: none;
+    }
+    .hero .container {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 0.42fr);
+      align-items: center; gap: clamp(18px, 4vw, 52px);
+      padding-top: 0; padding-bottom: 0;
+    }
+    .hero h1, .hero h2, .hero h3 { color: white; }
+    .hero-orb { position: absolute; border-radius: 50%; filter: blur(68px); pointer-events: none; }
+    .hero-orb-1 {
+      width: 560px; height: 560px; top: -140px; left: -80px;
+      background: radial-gradient(circle, rgba(140,200,255,0.22) 0%, transparent 65%);
+    }
+    .hero-orb-2 {
+      width: 460px; height: 460px; bottom: -130px; right: 5%;
+      background: radial-gradient(circle, rgba(100,170,240,0.18) 0%, transparent 65%);
+    }
+    .hero-orb-3 {
+      width: 320px; height: 320px; top: 20%; right: 30%;
+      background: radial-gradient(circle, rgba(170,220,255,0.14) 0%, transparent 65%);
+    }
+    .hero-visual { display: grid; gap: 12px; }
+    .exchange-card {
+      padding: 18px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 56px rgba(20, 60, 100, 0.20), inset 0 1px 0 rgba(255,255,255,0.18);
+      backdrop-filter: blur(28px);
+      color: white; border-radius: 18px;
+    }
+    .exchange-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: rgba(200, 230, 255, 0.78); font-size: 12px; font-weight: 700; }
+    .exchange-main { display: grid; gap: 5px; min-height: 76px; animation: fadeUp 0.4s ease both; }
+    .pair { color: rgba(200, 228, 255, 0.70); font-size: 12px; font-weight: 700; }
+    .rate { font-size: clamp(24px, 3.8vw, 36px); line-height: 1; font-weight: 800; color: #EAF5FF; }
+    .trend { display: inline-flex; align-items: center; gap: 4px; width: fit-content; padding: 3px 8px; border-radius: 999px; background: rgba(200,230,255,0.14); font-weight: 700; font-size: 12px; }
+    .trend.up { color: #A8D8FF; }
+    .trend.down { color: #FFB5B5; }
+    .rate-list { display: flex; gap: 5px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+    .rate-list::-webkit-scrollbar { display: none; }
+    .rate-chip { flex: 0 0 auto; padding: 6px 10px; border-radius: 9px; background: rgba(200,228,255,0.10); border: 1px solid rgba(255,255,255,0.10); }
+    .rate-chip span { display: block; color: rgba(200,228,255,0.60); font-size: 10px; white-space: nowrap; }
+    .rate-chip strong { display: block; color: white; font-size: 12px; white-space: nowrap; }
+    .metric-strip { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 28px; }
+    .metric {
+      padding: 16px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.10);
+      backdrop-filter: blur(14px);
+    }
+    .metric strong { display: block; color: #CEE8FF; font-size: 22px; font-weight: 800; margin-bottom: 3px; }
+    .metric span { color: rgba(200,228,255,0.64); font-size: 11px; font-weight: 600; }
+
+    /* ===== 홈 섹션 ===== */
+    .feature-grid, .review-grid, .product-grid, .tips-grid, .category-grid { display: grid; gap: 16px; }
+    .feature-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    .feature-card { padding: 26px 22px; position: relative; overflow: hidden; border-top: 3px solid transparent; }
+    .feature-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .feature-card:nth-child(1)::before { background: linear-gradient(90deg, #5A9FD4, #9FCFF0); }
+    .feature-card:nth-child(2)::before { background: linear-gradient(90deg, #72B0E0, #B2D8F5); }
+    .feature-card:nth-child(3)::before { background: linear-gradient(90deg, #4D90C4, #88C4E8); }
+    .feature-card:nth-child(4)::before { background: linear-gradient(90deg, #3B80B8, #7AB8E0); }
+    .feature-icon {
+      width: 52px; height: 52px; display: grid; place-items: center;
+      margin-bottom: 18px; border-radius: 14px; font-size: 22px;
+    }
+    .feature-icon.blue   { background: linear-gradient(135deg, #DAEEFF, #C2E2F8); }
+    .feature-icon.indigo { background: linear-gradient(135deg, #D6ECFF, #B8D9F5); }
+    .feature-icon.cyan   { background: linear-gradient(135deg, #CCE8FF, #A8D6F2); }
+    .feature-icon.violet { background: linear-gradient(135deg, #D4E9FF, #B4D2F0); }
+    .feature-card h3 { color: var(--ink); margin-bottom: 8px; font-size: 16px; }
+    .feature-card p { color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .review-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .review-card { padding: 28px; position: relative; overflow: hidden; }
+    .review-card::before {
+      content: '"'; position: absolute; top: 8px; left: 20px;
+      font-size: 80px; font-weight: 900; line-height: 1;
+      color: rgba(90,159,212,0.08); font-family: Georgia, serif;
+    }
+    .stars { color: #F0B429; font-weight: 700; letter-spacing: 2px; font-size: 13px; margin-bottom: 10px; }
+    .review-card blockquote { margin: 0 0 10px; color: var(--ink); font-weight: 600; font-size: 14px; line-height: 1.7; }
+    .review-card span { color: var(--muted); font-size: 13px; font-weight: 600; }
+
+    /* ===== 상담 페이지 ===== */
+    .consult-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; align-items: start; }
+    .question-panel, .side-panel { padding: clamp(16px, 3vw, 26px); }
+    .side-panel { position: sticky; top: 76px; }
+    .progress-meta { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .progress-track { height: 7px; overflow: hidden; border-radius: 999px; background: #C8DFF4; margin-bottom: 18px; }
+    .progress-fill { height: 100%; width: 14%; border-radius: inherit; background: linear-gradient(90deg, var(--primary-dark), var(--primary-light)); transition: width 0.4s ease; }
+    .option-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; margin-top: 14px; }
+    .option-card {
+      min-height: 74px; padding: 13px;
+      border: 1.5px solid var(--line); border-radius: var(--radius);
+      background: white; text-align: left;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      transition: transform var(--ease), border-color var(--ease), background var(--ease), box-shadow var(--ease);
+    }
+    .option-card:hover, .option-card.selected { transform: translateY(-2px); border-color: var(--primary-light); box-shadow: var(--soft-shadow); }
+    .option-card.selected { background: var(--mint); border-color: var(--primary); }
+    .option-card strong { display: block; color: var(--ink); font-size: 15px; }
+    .option-card span span { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .check { width: 20px; height: 20px; flex: 0 0 auto; border: 2px solid #B8D4EC; border-radius: 50%; display: grid; place-items: center; color: transparent; font-size: 11px; }
+    .selected .check { background: var(--primary); border-color: var(--primary); color: white; }
+    .date-wrap { display: grid; gap: 9px; margin-top: 14px; }
+    .date-wrap input {
+      min-height: 46px; padding: 11px 14px;
+      border: 1.5px solid var(--line); border-radius: var(--radius);
+      outline: none; color: var(--ink); background: white;
+    }
+    .answer-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(90,159,212,0.10); color: var(--muted); font-size: 13px; }
+    .answer-row:last-child { border-bottom: 0; }
+    .answer-row strong { color: var(--ink); text-align: right; }
+    .question-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+
+    /* ===== 결과 페이지 ===== */
+    .estimate-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 14px; align-items: start; }
+    .summary-card, .cost-card, .chart-card, .insight-card { padding: 20px; }
+    .summary-list { list-style: none; }
+    .summary-list li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(90,159,212,0.10); color: var(--muted); }
+    .summary-list strong { color: var(--ink); text-align: right; }
+    .total-band {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 16px; border-radius: var(--radius);
+      background: linear-gradient(135deg, #3B80B8, #5A9FD4);
+      color: white; margin-bottom: 14px;
+    }
+    .total-band span { display: block; opacity: 0.82; font-weight: 700; }
+    .total-band strong { color: white; font-size: clamp(15px, 2.4vw, 21px); white-space: nowrap; }
+    .total-band-range { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .total-band-label { font-size: 11px; opacity: 0.74; font-weight: 700; }
+    .cost-row { display: grid; grid-template-columns: 72px minmax(0,1fr) 172px; gap: 9px; align-items: center; margin: 10px 0; }
+    .bar { height: 9px; overflow: hidden; border-radius: 999px; background: #C8DFF4; }
+    .bar span { display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, #3B80B8, #82BFED); }
+    .range { color: var(--ink); font-size: 12px; font-weight: 700; text-align: right; white-space: nowrap; }
+    .range-muted { color: var(--muted); font-weight: 600; }
+    .notice, .risk-box, .type-box {
+      margin-top: 10px; padding: 11px;
+      border-left: 3px solid var(--primary);
+      border-radius: var(--radius);
+      background: var(--mint);
+      color: var(--primary-dark);
+      font-size: 13px; font-weight: 700;
+    }
+    .risk-box { border-left-color: #E8A838; background: #FFFBF0; color: #8A6210; }
+    .type-box { border-left-color: var(--primary-light); }
+    .chart-wrap { min-height: 280px; }
+
+    /* ===== 금융상품 추천 및 비교 ===== */
+    .category-grid { grid-template-columns: repeat(4, minmax(0,1fr)); margin-bottom: 14px; }
+    .category-card { padding: 14px; border-left: 3px solid var(--primary-light); }
+    .category-card span { color: var(--muted); font-size: 13px; font-weight: 600; }
+    .product-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .product-card { padding: 18px; cursor: pointer; }
+    .product-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; margin-bottom: 10px; }
+    .product-type { display: inline-flex; margin-top: 5px; padding: 3px 8px; border-radius: 999px; background: var(--mint); color: var(--primary-dark); font-size: 11px; font-weight: 700; }
+    .score { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 999px; background: #D2E8F8; color: #2358A0; font-weight: 700; font-size: 13px; white-space: nowrap; }
+    .benefit-list, .fit-list, .tip-list { list-style: none; display: grid; gap: 6px; margin-top: 10px; }
+    .benefit-list li, .tip-list li { padding-left: 13px; position: relative; color: var(--text); font-size: 14px; }
+    .benefit-list li::before, .tip-list li::before { content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--primary-light); }
+    .product-meta { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; margin-top: 10px; }
+    .mini-stat { padding: 9px; border-radius: 10px; background: #EEF6FF; border: 1px solid var(--line); }
+    .mini-stat span { display: block; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .mini-stat strong { display: block; color: var(--ink); margin-top: 3px; font-size: 13px; }
+    .not-for { margin-top: 9px; padding: 9px; border-radius: 10px; background: #FFF4EE; color: #A04822; font-size: 13px; font-weight: 700; }
+    .country-info-grid, .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; margin-top: 10px; }
+    .country-info-box { padding: 11px; border: 1px solid var(--line); border-radius: var(--radius); background: #EEF6FF; }
+    .country-info-box span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .country-info-box strong { display: block; color: var(--ink); margin-top: 2px; font-size: 13px; }
+    .detail-hero { padding: clamp(20px, 3.4vw, 30px); background: linear-gradient(135deg, #3B80B8, #5A9FD4); color: white; }
+    .detail-hero h2, .detail-hero h3 { color: white; }
+    .detail-hero p { color: rgba(196, 228, 255, 0.86); }
+    .table-wrap { overflow-x: auto; padding: 0; }
+    table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    th, td { padding: 13px 14px; border-bottom: 1px solid rgba(90,159,212,0.10); text-align: left; vertical-align: top; }
+    th { background: linear-gradient(180deg, #E4F0FB, #EEF6FF); color: var(--primary-dark); font-size: 13px; font-weight: 700; }
+    td { color: var(--text); font-size: 14px; }
+    td strong { display: block; color: var(--ink); margin-bottom: 2px; }
+
+    /* ===== 금융 꿀팁 ===== */
+    .tips-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .tip-card { padding: 20px; }
+    .tip-badge { display: inline-flex; margin-bottom: 8px; padding: 3px 8px; border-radius: 999px; background: var(--mint); color: var(--primary-dark); font-size: 11px; font-weight: 700; }
+
+    /* ===== 상담 모드 선택 ===== */
+    .consult-mode { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-bottom: 8px; }
+    .mode-card {
+      padding: 30px 22px; border: 2px solid var(--line); border-radius: var(--radius);
+      background: white; cursor: pointer; text-align: center;
+      transition: transform var(--ease), border-color var(--ease), box-shadow var(--ease);
+    }
+    .mode-card:hover { transform: translateY(-3px); border-color: var(--primary-light); box-shadow: var(--shadow); }
+    .mode-icon { font-size: 34px; margin-bottom: 10px; }
+    .mode-card h3 { color: var(--primary-dark); margin-bottom: 5px; }
+    .mode-card p { color: var(--muted); font-size: 13px; }
+    .answer-row--link {
+      cursor: pointer; border-radius: 4px;
+      margin: 0 -6px; padding-left: 6px; padding-right: 6px;
+      transition: background var(--ease);
+    }
+    .answer-row--link:hover { background: var(--mint); }
+    .option-grid--wide { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .product-result-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+    .real-product-badge { display: inline-flex; padding: 3px 8px; border-radius: 999px; background: #D2E8F8; color: var(--primary-dark); font-size: 11px; font-weight: 700; }
+    .bank-type-tag { display: inline-flex; padding: 3px 7px; border-radius: 999px; background: var(--mint); color: var(--primary); font-size: 11px; font-weight: 700; margin-left: 5px; }
+
+    /* ===== 상품 추천 뷰 전환 ===== */
+    .view-toggle-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .view-btns { display: flex; gap: 3px; padding: 3px; background: #E4F0FB; border-radius: 8px; flex-shrink: 0; }
+    .view-btn { padding: 6px 13px; border-radius: 6px; font-weight: 700; font-size: 13px; background: transparent; color: var(--muted); transition: all var(--ease); cursor: pointer; border: 0; }
+    .view-btn.active { background: white; color: var(--primary-dark); box-shadow: 0 2px 6px rgba(59,128,184,0.12); }
+    .show-all-toggle { padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: white; color: var(--primary-dark); font-size: 13px; font-weight: 700; cursor: pointer; transition: all var(--ease); white-space: nowrap; }
+    .show-all-toggle.active { background: var(--primary-dark); color: white; border-color: var(--primary-dark); }
+    .recommend-list-view { overflow: hidden; }
+    .recommend-list-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 16px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background var(--ease); }
+    .recommend-list-item:last-child { border-bottom: 0; }
+    .recommend-list-item:hover { background: var(--mint); }
+    .rec-list-meta { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; margin-top: 3px; }
+    .rec-list-fees { display: flex; gap: 12px; flex-shrink: 0; color: var(--muted); font-size: 12px; font-weight: 700; text-align: right; }
+    .rec-list-fees span { white-space: nowrap; }
+
+    /* ===== 인증 모달 ===== */
+    .auth-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(20, 50, 90, 0.60);
+      display: grid; place-items: center; padding: 20px;
+      backdrop-filter: blur(6px);
+    }
+    .auth-overlay.hidden { display: none; }
+    .auth-modal {
+      width: min(400px, 100%); padding: 30px;
+      border-radius: 16px; background: white;
+      box-shadow: 0 20px 60px rgba(30, 70, 130, 0.22);
+      animation: fadeUp 0.3s ease both; position: relative;
+    }
+    .auth-close {
+      position: absolute; top: 13px; right: 13px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #EEF6FF; color: var(--muted);
+      font-size: 18px; line-height: 1;
+      display: grid; place-items: center;
+      cursor: pointer; transition: background var(--ease);
+    }
+    .auth-close:hover { background: #D6EEFF; }
+    .auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .auth-tabs {
+      display: flex; gap: 3px; margin-bottom: 18px;
+      padding: 3px; background: #E4F0FB; border-radius: 8px;
+    }
+    .auth-tab {
+      flex: 1; padding: 8px; border-radius: 6px;
+      font-weight: 700; font-size: 13px;
+      background: transparent; color: var(--muted);
+      transition: all var(--ease);
+    }
+    .auth-tab.active { background: white; color: var(--primary-dark); box-shadow: 0 2px 6px rgba(59,128,184,0.12); }
+    .auth-error {
+      padding: 10px 12px; border-radius: var(--radius);
+      background: #FFF0F0; color: #C62828;
+      font-size: 13px; font-weight: 700;
+      margin-bottom: 12px; display: none;
+      border-left: 3px solid #EF5350;
+    }
+    .auth-error.visible { display: block; }
+    .auth-divider { display: flex; align-items: center; gap: 10px; margin: 13px 0; color: var(--muted); font-size: 13px; }
+    .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .btn-google {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 11px; border: 1.5px solid var(--line); border-radius: var(--radius);
+      background: white; color: var(--ink); font-weight: 700; font-size: 14px;
+      cursor: pointer; transition: all var(--ease);
+    }
+    .btn-google:hover { background: #F2F9FF; border-color: #A8CBE8; }
+
+    /* ===== 네브 로그인 영역 ===== */
+    .nav-auth { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .user-chip {
+      display: flex; align-items: center; gap: 7px;
+      padding: 5px 11px; border-radius: 999px;
+      background: var(--mint); color: var(--primary-dark);
+      font-weight: 700; font-size: 13px;
+    }
+    .user-avatar {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--primary); color: white;
+      display: grid; place-items: center;
+      font-size: 10px; font-weight: 700; flex-shrink: 0;
+    }
+
+    /* ===== 마이페이지 ===== */
+    .journey-grid { display: grid; gap: 12px; }
+    .journey-card { padding: 18px; position: relative; cursor: pointer; }
+    .journey-top { display: flex; justify-content: space-between; align-items: start; margin-bottom: 7px; }
+    .journey-type-badge { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .journey-type-badge.estimate { background: #E4F0FB; color: var(--primary-dark); }
+    .journey-type-badge.product { background: #FFF4EE; color: #A04822; }
+    .journey-date { color: var(--muted); font-size: 12px; font-weight: 600; flex-shrink: 0; }
+    .journey-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+    .journey-meta-chip { padding: 3px 9px; border-radius: var(--radius); background: #EEF6FF; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .journey-del {
+      position: absolute; top: 14px; right: 14px;
+      width: 26px; height: 26px; border-radius: 50%;
+      background: transparent; color: var(--muted);
+      font-size: 16px; display: grid; place-items: center;
+      opacity: 0; transition: all var(--ease);
+    }
+    .journey-card:hover .journey-del { opacity: 1; }
+    .journey-del:hover { background: #FFF0F0; color: #C62828; }
+    .empty-state { text-align: center; padding: 56px 20px; color: var(--muted); }
+    .empty-state-icon { font-size: 44px; margin-bottom: 14px; }
+
+    /* ===== 여정 저장 배너 ===== */
+    .save-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 16px; border-radius: var(--radius);
+      background: linear-gradient(135deg, #E4F0FB, #D6E8F8);
+      border: 1px solid rgba(90, 159, 212, 0.22);
+      margin-bottom: 16px;
+    }
+    .save-banner p { color: var(--primary-dark); font-weight: 700; font-size: 14px; margin: 0; }
+    .save-banner.guest { background: linear-gradient(135deg, #FFF8EE, #FFEFD8); border-color: rgba(220,158,40,0.28); }
+    .save-banner.guest p { color: #8A5C10; }
+
+    @media (max-width: 960px) {
+      .hero .container, .consult-grid, .estimate-grid { grid-template-columns: 1fr; }
+      .feature-grid, .category-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .product-grid, .review-grid, .tips-grid, .product-result-grid { grid-template-columns: 1fr; }
+      .side-panel { position: static; }
+    }
+    @media (max-width: 640px) {
+      .navbar { align-items: start; flex-direction: column; }
+      .nav-links { width: 100%; }
+      .section-head { display: block; }
+      .feature-grid, .category-grid, .option-grid, .option-grid--wide, .rate-list, .metric-strip { grid-template-columns: 1fr; }
+      .cost-row { grid-template-columns: 1fr; }
+      .country-info-grid, .detail-grid { grid-template-columns: 1fr; }
+      .consult-mode { grid-template-columns: 1fr; }
+      .range { text-align: left; }
+      .total-band, .product-top { align-items: start; flex-direction: column; }
+      .login-card { padding: 20px; }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app is-ready">
+    <!-- 상단 메뉴 -->
+    <header class="navbar">
+      <div class="brand" data-go="home">
+        <div class="brand-mark">FT</div>
+        <div>Financial Trip<small>Study Abroad Finance</small></div>
+      </div>
+      <nav class="nav-links" aria-label="페이지 이동">
+        <button class="nav-btn active" data-page="home">홈</button>
+        <button class="nav-btn" data-page="consult">상담</button>
+        <button class="nav-btn" data-page="estimate">결과</button>
+        <button class="nav-btn" data-page="recommend">상품 추천</button>
+        <button class="nav-btn" data-page="tips">금융 꿀팁</button>
+        <button class="nav-btn" data-page="mypage" id="mypageNavBtn" style="display:none;">내 여정</button>
+      </nav>
+      <div class="nav-auth">
+        <div id="userChip" class="user-chip" style="display:none;">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <span id="userEmailLabel"></span>
+        </div>
+        <button id="logoutBtn" class="btn secondary" style="display:none;padding:7px 12px;font-size:13px;" onclick="handleLogout()">로그아웃</button>
+        <button id="loginNavBtn" class="btn" style="padding:7px 14px;font-size:13px;" onclick="showAuthModal()">로그인</button>
+      </div>
+    </header>
+
+    <!-- 인증 모달 -->
+    <div id="authOverlay" class="auth-overlay hidden" role="dialog" aria-modal="true">
+      <div class="auth-modal">
+        <button class="auth-close" id="authClose" aria-label="닫기">×</button>
+        <div class="auth-logo">
+          <div class="brand-mark">FT</div>
+          <div><strong>Financial Trip</strong><small style="display:block;color:var(--muted);font-weight:800;">계정으로 여정을 저장하세요</small></div>
+        </div>
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">로그인</button>
+          <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">회원가입</button>
+        </div>
+        <div id="authError" class="auth-error"></div>
+        <div class="field">
+          <label for="authEmail">이메일</label>
+          <input id="authEmail" type="email" placeholder="name@example.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="authPassword">비밀번호</label>
+          <input id="authPassword" type="password" placeholder="6자 이상" autocomplete="current-password" />
+        </div>
+        <button class="btn wide" id="authSubmitBtn" onclick="handleEmailAuth()">로그인</button>
+        <div class="auth-divider">또는</div>
+        <button class="btn-google" onclick="handleGoogleAuth()">
+          <svg viewBox="0 0 24 24" width="18" height="18" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          Google로 계속하기
+        </button>
+      </div>
+    </div>
+
+    <main id="home" class="page active">
+      <section class="hero">
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+        <div class="hero-orb hero-orb-3"></div>
+        <div class="container">
+          <div>
+            <span class="eyebrow">Financial Trip Intelligence</span>
+            <h1>글로벌 청년을 위한 금융 솔루션</h1>
+            <p class="lead" style="display:flex;flex-direction:column;gap:10px;">
+              <span style="display:flex;gap:8px;flex-wrap:wrap;">
+                <span style="padding:4px 13px;border-radius:999px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.28);font-size:13px;font-weight:700;white-space:nowrap;color:rgba(220,240,255,0.92);">어학연수</span>
+                <span style="padding:4px 13px;border-radius:999px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.28);font-size:13px;font-weight:700;white-space:nowrap;color:rgba(220,240,255,0.92);">워킹홀리데이</span>
+                <span style="padding:4px 13px;border-radius:999px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.28);font-size:13px;font-weight:700;white-space:nowrap;color:rgba(220,240,255,0.92);">유학</span>
+              </span>
+              <span style="display:block;">예상 비용 분석부터 맞춤 금융상품 추천까지 한 번에.</span>
+              <span style="display:block;">출국 준비 데이터를 금융 의사결정으로 바꾸는 인터랙티브 플랫폼입니다.</span>
+            </p>
+            <div class="actions">
+              <button class="btn" data-go="consult">상담 시작하기</button>
+              <button class="btn secondary" data-go="recommend" style="background:rgba(255,255,255,0.12);color:white;border-color:rgba(255,255,255,0.22);">추천 상품 보기</button>
+            </div>
+            <div class="metric-strip">
+              <div class="metric"><strong>7 Step</strong><span>상황 기반 진단</span></div>
+              <div class="metric"><strong>6개</strong><span>비용 항목 분석</span></div>
+              <div class="metric"><strong>4영역</strong><span>금융상품 추천</span></div>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <article class="exchange-card card">
+              <div class="exchange-top">
+                <span>실시간 환율</span>
+                <span id="exchangeTime">업데이트 중</span>
+              </div>
+              <div id="exchangeMain" class="exchange-main"></div>
+              <div id="rateList" class="rate-list"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="container reveal">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Platform Modules</span>
+            <h2>핵심 기능</h2>
+          </div>
+          <p>상황 입력, 비용 산출, 환율 리스크 안내, 상품 비교를 하나의 흐름으로 묶었습니다.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="card feature-card"><div class="feature-icon blue">🎯</div><h3>맞춤 추천</h3><p>국가, 체류 기간, 목적, 예산 데이터를 조합해 추천 우선순위를 계산합니다.</p></article>
+          <article class="card feature-card"><div class="feature-icon indigo">📊</div><h3>비용 분석</h3><p>학원비, 숙소비, 생활비, 항공권, 보험/비자, 기타 비용을 항목별로 분해합니다.</p></article>
+          <article class="card feature-card"><div class="feature-icon cyan">💱</div><h3>환율·송금</h3><p>주요 통화 환율 흐름과 분할 환전 필요성을 금융 인사이트로 제공합니다.</p></article>
+          <article class="card feature-card"><div class="feature-icon violet">💳</div><h3>상품 비교</h3><p>환전 우대, 해외 결제 수수료, ATM, 송금 혜택을 비교 플랫폼처럼 보여줍니다.</p></article>
+        </div>
+      </section>
+
+      <section style="background:linear-gradient(180deg,#EBF5FF 0%,#E8F2FF 100%);padding:0;">
+        <div class="container reveal">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">User Stories</span>
+              <h2>사용자 후기</h2>
+            </div>
+          </div>
+          <div class="review-grid">
+            <article class="card review-card">
+              <div class="stars">★★★★★</div>
+              <blockquote>캐나다 워홀 준비할 때 예상 비용 계산이 정말 도움됐어요. 나라별 비교가 특히 유용했습니다.</blockquote>
+              <span>김OO · 워킹홀리데이 준비생</span>
+            </article>
+            <article class="card review-card">
+              <div class="stars">★★★★★</div>
+              <blockquote>환전 우대와 해외 카드 비교 기능이 유용했습니다. 상품 추천도 내 상황에 딱 맞았어요.</blockquote>
+              <span>이OO · 미국 어학연수 준비</span>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section id="consult" class="page">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Smart Consultation</span>
+            <h2>맞춤 상담</h2>
+          </div>
+          <p id="consultSubtext">원하는 상담 유형을 선택해 주세요.</p>
+        </div>
+
+        <!-- 상담 유형 선택 -->
+        <div id="consultModeSelector" class="consult-mode reveal">
+          <div class="mode-card" data-mode="estimate">
+            <div class="mode-icon">📊</div>
+            <h3>유학 견적 상담</h3>
+            <p>국가별 예상 비용과 환율 리스크를 7단계로 분석합니다</p>
+          </div>
+          <div class="mode-card" data-mode="product">
+            <div class="mode-icon">💳</div>
+            <h3>맞춤 금융상품 찾기</h3>
+            <p>주거래은행과 사용 패턴을 바탕으로 실제 금융상품을 추천합니다</p>
+          </div>
+        </div>
+
+        <!-- 상담 진행 (모드 선택 후 노출) -->
+        <div id="consultMain" class="consult-grid" style="display:none;">
+          <article class="card question-panel reveal">
+            <div class="progress-meta"><span id="stepLabel">Step 1 / 7</span><span id="progressText">14%</span></div>
+            <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+            <h2 id="questionTitle"></h2>
+            <div id="optionGrid" class="option-grid"></div>
+            <div id="dateArea" class="date-wrap"></div>
+            <div class="question-actions">
+              <button id="prevBtn" class="btn secondary">이전</button>
+              <button id="resetBtn" class="btn secondary">처음으로</button>
+            </div>
+          </article>
+          <aside class="card side-panel reveal">
+            <h3>상담 요약</h3>
+            <p style="color:var(--muted);font-size:12px;margin-bottom:10px;">항목 클릭 시 해당 단계로 이동합니다</p>
+            <div id="answerPreview"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="estimate" class="page">
+      <div class="container">
+        <div id="estimateSaveBanner"></div>
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Financial Report</span>
+            <h2>비용 · 환율 분석</h2>
+          </div>
+          <button class="btn secondary" data-go="consult" data-mode="estimate">조건 다시 입력</button>
+        </div>
+        <div class="estimate-grid">
+          <article class="card summary-card reveal">
+            <h3>입력 요약</h3>
+            <ul id="summaryList" class="summary-list"></ul>
+            <div id="userType" class="type-box"></div>
+            <div class="notice">2024~2025 유학원·어학원 평균 시세 기준</div>
+            <div class="notice">환율 및 지역에 따라 실제 비용은 달라질 수 있습니다.</div>
+          </article>
+          <article class="card cost-card reveal">
+            <div class="total-band">
+              <div><span id="estimateBasis">조건 기준</span><b>총 예상 비용</b></div>
+              <div id="totalCost"></div>
+            </div>
+            <div id="costList"></div>
+            <div id="riskInsight" class="risk-box"></div>
+          </article>
+        </div>
+        <div class="estimate-grid" style="margin-top:16px;">
+          <article class="card chart-card reveal">
+            <h3>비용 인포그래픽</h3>
+            <p style="color:var(--muted);margin-bottom:10px;font-size:13px;">국가별 평균 비용 데이터를 시각화했습니다.</p>
+            <div class="chart-wrap"><canvas id="costChart"></canvas></div>
+          </article>
+          <article class="card insight-card reveal">
+            <h3>분석 인사이트</h3>
+            <div id="analysisComment" class="notice"></div>
+            <div id="countryInfo" class="country-info-grid"></div>
+            <div class="actions">
+              <button class="btn" data-go="recommend">금융상품 추천 보기</button>
+              <button class="btn secondary" data-go="tips">금융 꿀팁 보기</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="recommend" class="page">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Product Matching</span>
+            <h2>금융상품 추천</h2>
+          </div>
+          <p>실제 국내 은행 금융상품 기반으로 구성되었으며, 가입 전 최신 조건을 반드시 확인하세요.</p>
+        </div>
+        <p class="reveal" style="margin-bottom:16px;color:var(--muted);font-size:14px;font-weight:700;">매칭 %는 국가·목적·체류 기간·예산을 분석해 각 상품과 나의 상황이 얼마나 잘 맞는지 나타내는 적합도 점수입니다.</p>
+        <div id="categoryGrid" class="category-grid reveal"></div>
+        <div id="recommendList"></div>
+      </div>
+    </section>
+
+    <section id="detail" class="page">
+      <div class="container">
+        <button class="btn secondary" data-go="recommend">추천 목록으로 돌아가기</button>
+        <div id="detailContent" style="margin-top:16px;"></div>
+      </div>
+    </section>
+
+
+    <section id="tips" class="page">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Financial Tips</span>
+            <h2>금융 꿀팁</h2>
+          </div>
+        </div>
+        <div id="tipsGrid" class="tips-grid"></div>
+      </div>
+    </section>
+
+    <!-- 맞춤 금융상품 결과 페이지 -->
+    <section id="productResult" class="page">
+      <div class="container">
+        <div id="productSaveBanner"></div>
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Product Recommendation</span>
+            <h2>맞춤 금융상품 추천</h2>
+          </div>
+          <button class="btn secondary" data-go="consult">다시 상담하기</button>
+        </div>
+        <div id="bankSummaryBox" class="card summary-card reveal" style="margin-bottom:16px;"></div>
+        <div id="productResultGrid" class="product-result-grid"></div>
+      </div>
+    </section>
+
+    <!-- 내 여정 (마이페이지) -->
+    <section id="mypage" class="page">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">My Journeys</span>
+            <h2>내 여정</h2>
+          </div>
+          <p>저장한 상담 내역을 여기서 확인하고 다시 불러올 수 있습니다.</p>
+        </div>
+        <div id="journeyList" class="journey-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const fxRates = [
+      { code: "USD", pair: "USD/KRW", base: 1382.15 },
+      { code: "CAD", pair: "CAD/KRW", base: 1008.42 },
+      { code: "AUD", pair: "AUD/KRW", base: 912.31 },
+      { code: "GBP", pair: "GBP/KRW", base: 1824.20 },
+      { code: "JPY", pair: "JPY/KRW", base: 961.12 }
+    ];
+
+    /* 실시간 환율 fetch — exchangerate-api.com (무료, 무인증, CORS 허용) */
+    async function fetchLiveRates() {
+      try {
+        const res  = await fetch("https://api.exchangerate-api.com/v4/latest/USD");
+        const data = await res.json();
+        const krw  = data.rates.KRW;
+        fxRates[0].base = krw;                          // USD/KRW
+        fxRates[1].base = krw / data.rates.CAD;         // CAD/KRW
+        fxRates[2].base = krw / data.rates.AUD;         // AUD/KRW
+        fxRates[3].base = krw / data.rates.GBP;         // GBP/KRW
+        fxRates[4].base = (krw / data.rates.JPY) * 100; // JPY/KRW (100엔 기준)
+        renderExchange();
+        console.info("환율 업데이트 완료:", new Date().toLocaleTimeString("ko-KR"));
+      } catch (e) {
+        console.warn("환율 API 실패, 기본값 유지:", e.message);
+      }
+    }
+
+    const countryData = {
+      usa: { label: "미국", avg: 3200, currency: "USD", multiplier: 1.18, flight: "약 11~14시간", timeDiff: "한국보다 14~17시간 느림", highlights: "뉴욕, 보스턴, LA, 샌프란시스코", fun: "캠퍼스 투어, 스포츠 경기, 박물관, 로드트립", risk: "USD 환율이 최근 3개월 평균 대비 상승 상태입니다." },
+      canada: { label: "캐나다", avg: 2200, currency: "CAD", multiplier: 0.92, flight: "약 10~13시간", timeDiff: "한국보다 13~17시간 느림", highlights: "밴쿠버, 토론토, 몬트리올, 나이아가라", fun: "스키, 자연공원, 카페 문화, 현지 봉사활동", risk: "CAD는 생활비 송금 타이밍에 따라 체감 비용 차이가 커질 수 있습니다." },
+      australia: { label: "호주", avg: 2500, currency: "AUD", multiplier: 1.0, flight: "약 10~11시간", timeDiff: "한국보다 1시간 빠름 또는 유사", highlights: "시드니, 멜버른, 브리즈번, 골드코스트", fun: "해변 액티비티, 워홀 잡서치, 마켓, 국립공원", risk: "AUD는 단기 변동폭이 있어 월별 분할 환전이 유리할 수 있습니다." },
+      uk: { label: "영국", avg: 3400, currency: "GBP", multiplier: 1.24, flight: "약 14~15시간", timeDiff: "한국보다 8~9시간 느림", highlights: "런던, 옥스퍼드, 케임브리지, 에든버러", fun: "뮤지컬, 박물관, 축구 경기, 유럽 단기 여행", risk: "GBP 환율이 높아 초기 학비 납부 전 환율 알림 설정이 필요합니다." },
+      other: { label: "기타", avg: 2600, currency: "USD", multiplier: 1.02, flight: "국가별 상이", timeDiff: "국가별 상이", highlights: "도시와 학교 위치에 따라 달라짐", fun: "현지 문화 체험, 단기 여행, 커뮤니티 활동", risk: "목적 국가 통화와 결제 통화가 다를 수 있어 이중 환전 비용을 확인하세요." }
+    };
+
+    const durationData = {
+      "under1m":  { label: "1개월 이하",   months: 0.7,  factor: 0.10 },
+      "1to3m":    { label: "1~3개월",      months: 2,    factor: 0.28 },
+      "3to6m":    { label: "3~6개월",      months: 4.5,  factor: 0.52 },
+      "6mto1y":   { label: "6개월~1년",    months: 9,    factor: 0.85 },
+      "1to2y":    { label: "1~2년",        months: 18,   factor: 1.45 },
+      "over2y":   { label: "2년 이상",     months: 27,   factor: 2.00 }
+    };
+
+    const purposeData = {
+      language: { label: "어학연수", multiplier: 1 },
+      working: { label: "워킹홀리데이", multiplier: 0.88 },
+      study: { label: "유학 준비", multiplier: 1.16 }
+    };
+
+    const budgetData = {
+      under1000: { label: "1000만원 미만", midpoint: 850, segment: "low" },
+      "1000to2000": { label: "1000-2000만원", midpoint: 1500, segment: "mid" },
+      "2000to3000": { label: "2000-3000만원", midpoint: 2500, segment: "upper" },
+      over3000: { label: "3000만원 이상", midpoint: 3400, segment: "high" }
+    };
+
+    const steps = [
+      { key: "country", title: "어느 나라로 가실 예정인가요?", options: [["usa", "미국"], ["canada", "캐나다"], ["australia", "호주"], ["uk", "영국"], ["other", "기타"]] },
+      { key: "duration", title: "체류 기간은 얼마나 되나요?", options: [["under1m", "1개월 이하"], ["1to3m", "1~3개월"], ["3to6m", "3~6개월"], ["6mto1y", "6개월~1년"], ["1to2y", "1~2년"], ["over2y", "2년 이상"]] },
+      { key: "purpose", title: "출국 목적이 무엇인가요?", options: [["language", "어학연수"], ["working", "워킹홀리데이"], ["study", "유학 준비"]] },
+      { key: "age", title: "나이대를 선택해 주세요.", options: [["20-24", "20-24"], ["25-29", "25-29"], ["30plus", "30대 이상"]] },
+      { key: "job", title: "현재 직업이 무엇인가요?", options: [["student", "대학생"], ["jobseeker", "취업준비생"], ["worker", "직장인"], ["freelancer", "프리랜서 · 자영업"], ["military", "군인 · 사회복무"], ["other", "기타"]] },
+      { key: "budget", title: "준비하신 예산은 얼마인가요?", options: [["under1000", "1000만원 미만"], ["1000to2000", "1000-2000만원"], ["2000to3000", "2000-3000만원"], ["over3000", "3000만원 이상"]] },
+      { key: "departure", title: "출국 예정일이 언제인가요?", input: "date" }
+    ];
+
+    const productCategories = [
+      ["출국 전", "목표 금액, 환율 알림, 학비 납부 준비"],
+      ["체류 중", "해외 결제, ATM, 생활비 예산 관리"],
+      ["송금 관리", "정기 송금, 수수료 절감, 납부일 예약"],
+      ["귀국 후 외화 관리", "잔액 보관, 재환전, 자동결제 점검"]
+    ];
+
+    const products = [
+      {
+        id: "kb-foreign-deposit",
+        name: "KB국민은행 외화정기예금",
+        bank: "KB국민은행",
+        category: "출국 전",
+        benefits: ["달러·유로·엔 등 주요 통화 적립", "KB스타뱅킹 목표 환율 알림", "학비 납부용 외화 직접 보관·송금 지원"],
+        target: "6개월 이상 유학·어학연수 준비자",
+        notFor: "단기 체류만 계획하며 외화 적립이 불필요한 사용자",
+        exchange: "최대 90% 우대",
+        cardFee: "해당 없음",
+        atm: "해당 없음",
+        remit: "외화 직접 송금 가능",
+        duration: "6개월 이상",
+        saving: "약 15만~30만원",
+        scoreBase: 84
+      },
+      {
+        id: "shinhan-sol-travel",
+        name: "신한 SOL트래블 체크카드",
+        bank: "신한은행",
+        category: "체류 중",
+        benefits: ["해외 결제 수수료 0%", "환전 우대 최대 90%", "해외 ATM 수수료 면제 월 2회"],
+        target: "카드 결제 위주의 어학연수·워킹홀리데이 참가자",
+        notFor: "현금 인출 비중이 압도적으로 높은 사용자",
+        exchange: "최대 90%",
+        cardFee: "0%",
+        atm: "월 2회 면제",
+        remit: "미지원",
+        duration: "단기~장기",
+        saving: "약 8만~20만원",
+        scoreBase: 88
+      },
+      {
+        id: "kakao-overseas-remit",
+        name: "카카오뱅크 해외송금",
+        bank: "카카오뱅크",
+        category: "송금 관리",
+        benefits: ["건당 수수료 약 5,000원(시중 대비 절감)", "1~2 영업일 내 송금 완료", "앱에서 간편 신청·이력 관리"],
+        target: "학비·월세를 반복 송금해야 하는 중·장기 체류자",
+        notFor: "카드 결제·현금 인출 위주로 송금 필요가 없는 사용자",
+        exchange: "시중 환율 수준",
+        cardFee: "해당 없음",
+        atm: "해당 없음",
+        remit: "건당 ~5,000원",
+        duration: "중·장기",
+        saving: "약 10만~30만원",
+        scoreBase: 86
+      },
+      {
+        id: "hana-foreign-deposit",
+        name: "하나은행 외화보통예금",
+        bank: "하나은행",
+        category: "귀국 후 외화 관리",
+        benefits: ["달러·유로·엔 등 외화 잔액 보관", "유리한 시점에 목표 환율 재환전", "하나원큐 앱 연동 실시간 관리"],
+        target: "귀국 후 외화 잔액이 남거나 재환전 타이밍을 기다리는 사용자",
+        notFor: "출국 전 예산이 빠듯해 초기 비용 마련이 더 급한 사용자",
+        exchange: "재환전 시 우대 적용",
+        cardFee: "해당 없음",
+        atm: "해당 없음",
+        remit: "잔액 국내 이체 가능",
+        duration: "귀국 후",
+        saving: "약 5만~15만원",
+        scoreBase: 79
+      }
+    ];
+
+    const tips = [
+      ["환전 타이밍", "한 번에 환전하기보다 학비, 숙소 보증금, 생활비 순서로 나누고 목표 환율 알림을 설정하세요."],
+      ["해외 카드 수수료", "해외서비스 수수료, 국제 브랜드 수수료, ATM 현지 수수료를 분리해서 비교해야 실제 비용이 보입니다."],
+      ["비상금 운용", "현금은 1~2주 생활비 수준만 준비하고, 나머지는 카드·외화 계좌·송금 경로로 분산하는 편이 안전합니다."],
+      ["출국 전 체크리스트", "여권 영문명과 카드 영문명 일치, 해외 원화결제 차단, 분실 신고 경로, 보험 증빙을 미리 확인하세요."],
+      ["송금 수수료 절감", "납부일이 정해진 학비와 월세는 예약 송금으로 묶고, 소액 반복 송금은 횟수를 줄이는 것이 좋습니다."]
+    ];
+
+    /* ===== 맞춤 금융상품 찾기 데이터 ===== */
+    const bankSteps = [
+      { key: "bank", title: "주로 사용하는 은행이 어디인가요?", options: [
+        ["kb","KB국민은행"],["shinhan","신한은행"],["woori","우리은행"],["hana","하나은행"],
+        ["nh","농협은행"],["ibk","IBK기업은행"],["kakao","카카오뱅크"],["toss","토스뱅크"],["other","기타"]
+      ]},
+      { key: "overseasPurpose", title: "해외 체류 목적이 무엇인가요?", options: [
+        ["travel","여행 · 출장"],["language","어학연수 · 유학"],["working","워킹홀리데이"],["longterm","장기 거주"]
+      ]},
+      { key: "overseasDuration", title: "체류 기간은 얼마나 되나요?", options: [
+        ["short","2주 미만"],["mid","1~3개월"],["long","3~6개월"],["verylong","6개월 이상"]
+      ]},
+      { key: "mainUse", title: "해외에서 주로 어떻게 돈을 쓰시나요?", options: [
+        ["card","카드 결제 위주"],["cash","현금 인출 위주"],["remit","정기 송금 위주"],["mixed","결제 + 인출 혼합"]
+      ]},
+      { key: "monthlySpend", title: "한 달 예상 지출은 얼마인가요?", options: [
+        ["low","50만원 미만"],["mid","50~150만원"],["high","150~300만원"],["veryhigh","300만원 이상"]
+      ]}
+    ];
+
+    const realProducts = [
+      { id:"shinhan-sol", name:"신한 SOL트래블 체크카드", bank:"신한은행", bankKey:"shinhan", type:"체크카드",
+        highlights:["해외 결제 수수료 0%","환전 우대 최대 90%","해외 ATM 면제 월 2회"],
+        bestFor:["language","working","travel","card"], notFor:"현금 인출 위주 사용자",
+        exchange:"최대 90%", cardFee:"0%", atm:"월 2회 면제", remit:"미지원", duration:"단기~장기", scoreBase:90 },
+      { id:"hana-travellog", name:"하나 트래블로그 체크카드", bank:"하나은행", bankKey:"hana", type:"체크카드",
+        highlights:["17개 통화 환전 수수료 0%","해외 ATM 면제 월 3회","실시간 충전·결제"],
+        bestFor:["travel","language","working","mixed","cash"], notFor:"정기 송금 위주 사용자",
+        exchange:"17개 통화 0%", cardFee:"Visa 브랜드 수수료만", atm:"월 3회 면제", remit:"미지원", duration:"단기~장기", scoreBase:88 },
+      { id:"toss-check", name:"토스뱅크 체크카드", bank:"토스뱅크", bankKey:"toss", type:"체크카드",
+        highlights:["해외 결제 수수료 무료","환전 우대 90%","앱 환율 알림 연동"],
+        bestFor:["language","longterm","working","card"], notFor:"주거래은행 연계가 필요한 사용자",
+        exchange:"90% 우대", cardFee:"0%", atm:"월 2회 면제", remit:"미지원", duration:"모든 기간", scoreBase:87 },
+      { id:"kakao-remit", name:"카카오뱅크 해외송금", bank:"카카오뱅크", bankKey:"kakao", type:"해외송금",
+        highlights:["건당 수수료 약 5,000원","빠른 송금 1~2 영업일","앱 간편 신청"],
+        bestFor:["remit","language","longterm"], notFor:"카드 결제·현금 인출 위주 사용자",
+        exchange:"시중 환율 수준", cardFee:"해당 없음", atm:"해당 없음", remit:"건당 ~5,000원", duration:"중장기", scoreBase:85 },
+      { id:"woori-won-travel", name:"우리WON트래블 체크카드", bank:"우리은행", bankKey:"woori", type:"체크카드",
+        highlights:["해외 결제 환율 우대","ATM 수수료 일부 면제","WON뱅킹 통합 관리"],
+        bestFor:["travel","language","mixed"], notFor:"우리은행 비거래 고객",
+        exchange:"최대 70% 우대", cardFee:"브랜드 수수료만", atm:"월 2회 면제", remit:"미지원", duration:"단기~중기", scoreBase:82 },
+      { id:"kb-traveler", name:"KB국민 트래블러스 체크카드", bank:"KB국민은행", bankKey:"kb", type:"체크카드",
+        highlights:["해외 결제 수수료 우대","글로벌 ATM 사용","KB스타뱅킹 통합"],
+        bestFor:["travel","language","mixed"], notFor:"KB 비주거래 고객",
+        exchange:"최대 80% 우대", cardFee:"우대 적용", atm:"월 1회 면제", remit:"미지원", duration:"단기~장기", scoreBase:83 },
+      { id:"nh-remit", name:"NH농협 해외송금(올원뱅크)", bank:"농협은행", bankKey:"nh", type:"해외송금",
+        highlights:["중계수수료 없음","24시간 송금 가능","NH 주거래 추가 우대"],
+        bestFor:["remit","longterm"], notFor:"단기 여행·카드 결제 위주",
+        exchange:"시중 환율", cardFee:"해당 없음", atm:"해당 없음", remit:"중계수수료 없음", duration:"장기", scoreBase:80 },
+      { id:"ibk-foreign", name:"IBK 외화보통예금", bank:"IBK기업은행", bankKey:"ibk", type:"외화예금",
+        highlights:["달러·유로·엔 등 외화 저축","유리할 때 분할 환전","외화 이자 수취"],
+        bestFor:["longterm","remit"], notFor:"단기 여행자·카드 결제 위주",
+        exchange:"IBK 환율 우대", cardFee:"해당 없음", atm:"해당 없음", remit:"외화 직접 보관", duration:"6개월 이상", scoreBase:79 }
+    ];
+
+    const bankAnswers = { bank:"", overseasPurpose:"", overseasDuration:"", mainUse:"", monthlySpend:"" };
+    let bankCurrentStep = 0;
+    let consultMode = null;
+    let recommendView = "card";
+    let showAllProducts = false;
+
+    const answers = {
+      country: "canada",
+      customCountry: "",
+      duration: "6mto1y",
+      purpose: "language",
+      age: "20-24",
+      job: "student",
+      customJob: "",
+      budget: "1000to2000",
+      departure: ""
+    };
+    let currentStep = 0;
+    let fxIndex = 0;
+    let costChart;
+    let selectedProductId = "kb-foreign-deposit";
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => document.querySelectorAll(selector);
+
+    function showPage(pageId) {
+      $$(".page").forEach(page => page.classList.toggle("active", page.id === pageId));
+      $$(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.page === pageId));
+      if (pageId === "estimate") { renderEstimate(); updateEstimateSaveBanner(); }
+      if (pageId === "recommend") renderRecommend();
+      if (pageId === "detail") renderDetail();
+      if (pageId === "tips") renderTips();
+      if (pageId === "productResult") { renderProductResult(); updateProductSaveBanner(); }
+      if (pageId === "consult") showConsultModeSelector();
+      if (pageId === "mypage") renderMyPage();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      revealVisible();
+    }
+
+    document.addEventListener("click", (event) => {
+      const go        = event.target.closest("[data-go]");
+      const nav       = event.target.closest("[data-page]");
+      const product   = event.target.closest("[data-product]");
+      const modeCard  = event.target.closest("[data-mode]");
+      const stepLink  = event.target.closest("[data-step]");
+      const bankLink  = event.target.closest("[data-bank-step]");
+
+      if (go) {
+        if (go.dataset.mode) {
+          showPage(go.dataset.go);
+          setConsultMode(go.dataset.mode);
+        } else {
+          showPage(go.dataset.go);
+        }
+      }
+      if (nav) showPage(nav.dataset.page);
+      if (product) { selectedProductId = product.dataset.product; showPage("detail"); }
+      if (modeCard) setConsultMode(modeCard.dataset.mode);
+      if (stepLink) { currentStep = parseInt(stepLink.dataset.step); renderQuestion(); }
+      if (bankLink) { bankCurrentStep = parseInt(bankLink.dataset.bankStep); renderBankQuestion(); }
+
+      if (event.target.id === "authClose") hideAuthModal();
+      if (event.target.id === "authOverlay") hideAuthModal();
+    });
+
+    function renderQuestion() {
+      const step = steps[currentStep];
+      const percent = Math.round(((currentStep + 1) / steps.length) * 100);
+      $("#stepLabel").textContent = `Step ${currentStep + 1} / ${steps.length}`;
+      $("#progressText").textContent = `${percent}%`;
+      $("#progressFill").style.width = `${percent}%`;
+      $("#questionTitle").textContent = step.title;
+      $("#optionGrid").innerHTML = "";
+      $("#dateArea").innerHTML = "";
+
+      if (step.input === "date") {
+        $("#dateArea").innerHTML = `
+          <label for="departureDate" style="font-weight:900;color:var(--ink);">출국 예정일을 선택해 주세요.</label>
+          <input id="departureDate" type="date" value="${answers.departure}" />
+          <button id="finishBtn" class="btn" type="button">결과 분석하기</button>
+        `;
+        $("#departureDate").addEventListener("input", (event) => {
+          answers.departure = event.target.value;
+          renderPreview();
+        });
+        $("#finishBtn").addEventListener("click", () => {
+          answers.departure = $("#departureDate").value || answers.departure || "미정";
+          renderPreview();
+          showPage("estimate");
+        });
+      } else if (step.input === "text") {
+        $("#dateArea").innerHTML = `
+          <label for="jobInput" style="font-weight:900;color:var(--ink);">${step.title}</label>
+          <input id="jobInput" type="text" placeholder="${step.placeholder}" value="${answers.job || ""}" />
+          <button id="jobNextBtn" class="btn" type="button">다음</button>
+        `;
+        $("#jobInput").addEventListener("input", (event) => {
+          answers.job = event.target.value.trim();
+          renderPreview();
+        });
+        $("#jobNextBtn").addEventListener("click", () => {
+          answers.job = $("#jobInput").value.trim() || "미입력";
+          renderPreview();
+          currentStep = Math.min(currentStep + 1, steps.length - 1);
+          renderQuestion();
+        });
+      } else {
+        $("#optionGrid").innerHTML = step.options.map(([value, label]) => `
+          <button class="option-card ${answers[step.key] === value ? "selected" : ""}" data-choice="${value}">
+            <strong>${label}</strong>
+            <i class="check">✓</i>
+          </button>
+        `).join("") + (step.key === "country" && answers.country === "other" ? `
+          <div class="date-wrap" style="grid-column:1/-1;margin-top:0;">
+            <label for="customCountry" style="font-weight:900;color:var(--ink);">국가명 직접 입력</label>
+            <input id="customCountry" type="text" placeholder="예: 뉴질랜드, 아일랜드, 몰타" value="${answers.customCountry || ""}" />
+            <button id="countryNextBtn" class="btn" type="button">다음</button>
+          </div>
+        ` : "") + (step.key === "job" && answers.job === "other" ? `
+          <div class="date-wrap" style="grid-column:1/-1;margin-top:0;">
+            <label for="customJob" style="font-weight:900;color:var(--ink);">직업 직접 입력</label>
+            <input id="customJob" type="text" placeholder="예: 아르바이트, 인턴, 공무원 등" value="${answers.customJob || ""}" />
+            <button id="jobNextBtn" class="btn" type="button">다음</button>
+          </div>
+        ` : "");
+        $$("#optionGrid [data-choice]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            answers[step.key] = btn.dataset.choice;
+            if (step.key === "country" && btn.dataset.choice === "other") {
+              renderPreview();
+              renderQuestion();
+              $("#customCountry").focus();
+              return;
+            }
+            if (step.key === "country") answers.customCountry = "";
+            if (step.key === "job" && btn.dataset.choice === "other") {
+              renderPreview();
+              renderQuestion();
+              $("#customJob").focus();
+              return;
+            }
+            if (step.key === "job") answers.customJob = "";
+            renderPreview();
+            currentStep = Math.min(currentStep + 1, steps.length - 1);
+            renderQuestion();
+          });
+        });
+        const customCountry = $("#customCountry");
+        if (customCountry) {
+          customCountry.addEventListener("input", (event) => {
+            answers.customCountry = event.target.value.trim();
+            renderPreview();
+          });
+          $("#countryNextBtn").addEventListener("click", () => {
+            answers.customCountry = customCountry.value.trim() || "기타 국가";
+            renderPreview();
+            currentStep = Math.min(currentStep + 1, steps.length - 1);
+            renderQuestion();
+          });
+        }
+        const customJob = $("#customJob");
+        if (customJob) {
+          customJob.addEventListener("input", (event) => {
+            answers.customJob = event.target.value.trim();
+            renderPreview();
+          });
+          $("#jobNextBtn").addEventListener("click", () => {
+            answers.customJob = customJob.value.trim() || "기타";
+            renderPreview();
+            currentStep = Math.min(currentStep + 1, steps.length - 1);
+            renderQuestion();
+          });
+        }
+      }
+      $("#prevBtn").disabled = consultMode === "estimate" ? currentStep === 0 : bankCurrentStep === 0;
+    }
+
+    function getOptionDescription(key, value) {
+      const descriptions = {
+        country: "국가별 평균 비용과 환율 리스크 반영",
+        duration: "체류 개월 수에 따라 학비와 생활비 조정",
+        purpose: "목적에 맞는 지출 구조 적용",
+        age: "청년 금융상품 적합도 참고",
+        job: "소득 흐름과 송금 필요도 참고",
+        budget: "예상 비용 대비 부족/여유 구간 계산"
+      };
+      return descriptions[key] || value;
+    }
+
+    $("#prevBtn").addEventListener("click", () => {
+      if (consultMode === "estimate") {
+        if (currentStep > 0) { currentStep -= 1; renderQuestion(); }
+        else showConsultModeSelector();
+      } else if (consultMode === "product") {
+        if (bankCurrentStep > 0) { bankCurrentStep -= 1; renderBankQuestion(); }
+        else showConsultModeSelector();
+      }
+    });
+    $("#resetBtn").addEventListener("click", () => { showConsultModeSelector(); });
+
+    function labelFor(key, value) {
+      if (key === "country") return value === "other" ? (answers.customCountry || "기타 국가") : countryData[value].label;
+      if (key === "duration") return durationData[value].label;
+      if (key === "purpose") return purposeData[value].label;
+      if (key === "budget") return budgetData[value].label;
+      if (key === "job") {
+        if (value === "other") return answers.customJob || "기타";
+        const jobLabels = { student:"대학생", jobseeker:"취업준비생", worker:"직장인", freelancer:"프리랜서 · 자영업", military:"군인 · 사회복무", other:"기타" };
+        return jobLabels[value] || value || "미입력";
+      }
+      const map = { "20-24": "20-24", "25-29": "25-29", "30plus": "30대 이상", other: "기타" };
+      return map[value] || value || "미정";
+    }
+
+    function renderPreview() {
+      if (consultMode === "product") { renderBankPreview(); return; }
+      const rows = [
+        ["국가", labelFor("country", answers.country), 0],
+        ["기간", labelFor("duration", answers.duration), 1],
+        ["목적", labelFor("purpose", answers.purpose), 2],
+        ["나이", labelFor("age", answers.age), 3],
+        ["직업", labelFor("job", answers.job), 4],
+        ["예산", labelFor("budget", answers.budget), 5],
+        ["출국일", answers.departure || "미정", 6]
+      ];
+      $("#answerPreview").innerHTML = rows.map(([key, value, idx]) =>
+        `<div class="answer-row answer-row--link" data-step="${idx}"><span>${key}</span><strong>${value}</strong></div>`
+      ).join("");
+    }
+
+    function calculateEstimate() {
+      const country = countryData[answers.country];
+      const duration = durationData[answers.duration];
+      const purpose = purposeData[answers.purpose];
+      const base = country.avg * duration.factor * purpose.multiplier;
+      const rows = [
+        { label: "학원비", amount: base * 0.34 },
+        { label: "숙소비", amount: base * 0.24 },
+        { label: "생활비", amount: base * 0.22 },
+        { label: "항공권", amount: 170 * country.multiplier },
+        { label: "보험/비자", amount: 95 * country.multiplier },
+        { label: "기타 비용", amount: base * 0.08 }
+      ].map(row => ({
+        ...row,
+        amount: Math.round(row.amount / 10) * 10,
+        min: Math.round(row.amount * 0.8 / 10) * 10,
+        max: Math.round(row.amount * 1.2 / 10) * 10
+      }));
+      const total = rows.reduce((sum, row) => sum + row.amount, 0);
+      const totalMin = Math.round(total * 0.8 / 10) * 10;
+      const totalMax = Math.round(total * 1.2 / 10) * 10;
+      const budget = budgetData[answers.budget].midpoint;
+      return { country, duration, purpose, rows, total, totalMin, totalMax, budget, gap: total - budget };
+    }
+
+    function wonMan(value) {
+      return `${Math.round(value).toLocaleString("ko-KR")}만원`;
+    }
+
+    function wonRange(min, max) {
+      return `${Math.round(min).toLocaleString("ko-KR")} ~ ${Math.round(max).toLocaleString("ko-KR")}만원`;
+    }
+
+    const longStays = ["6mto1y", "1to2y", "over2y"];
+    const veryLongStays = ["1to2y", "over2y"];
+
+    function classifyUser(estimate) {
+      if (veryLongStays.includes(answers.duration) || answers.purpose === "study") return "당신은 장기 체류형 글로벌 커리어 준비형 사용자입니다.";
+      if (estimate.gap > 400 || answers.budget === "under1000") return "당신은 환율 민감형 예산 관리 사용자입니다.";
+      if (answers.purpose === "working") return "당신은 현지 생활 결제 최적화형 사용자입니다.";
+      return "당신은 균형형 어학연수 준비 사용자입니다.";
+    }
+
+    function renderEstimate() {
+      const estimate = calculateEstimate();
+      $("#summaryList").innerHTML = [
+        ["국가", labelFor("country", answers.country)],
+        ["체류 기간", estimate.duration.label],
+        ["목적", estimate.purpose.label],
+        ["나이", labelFor("age", answers.age)],
+        ["직업", labelFor("job", answers.job)],
+        ["예산 규모", labelFor("budget", answers.budget)],
+        ["예상 출국일", answers.departure || "미정"]
+      ].map(([key, value]) => `<li><span>${key}</span><strong>${value}</strong></li>`).join("");
+      $("#userType").textContent = classifyUser(estimate);
+      $("#estimateBasis").textContent = `${labelFor("country", answers.country)} · ${estimate.duration.label} · ${estimate.purpose.label}`;
+      $("#totalCost").innerHTML = `
+        <div class="total-band-range">
+          <span class="total-band-label">예상 범위 (±20%)</span>
+          <strong>${wonRange(estimate.totalMin, estimate.totalMax)}</strong>
+          <span class="total-band-label">중간값 ${wonMan(estimate.total)}</span>
+        </div>`;
+      const maxAmt = Math.max(...estimate.rows.map(row => row.amount));
+      $("#costList").innerHTML = estimate.rows.map(row => {
+        const width = Math.max(18, Math.round(row.amount / maxAmt * 100));
+        return `<div class="cost-row">
+          <strong>${row.label}</strong>
+          <div class="bar"><span style="--w:${width}%"></span></div>
+          <div class="range">${wonRange(row.min, row.max)}</div>
+        </div>`;
+      }).join("");
+      $("#countryInfo").innerHTML = `
+        <div class="country-info-box"><span>비행시간</span><strong>${estimate.country.flight}</strong></div>
+        <div class="country-info-box"><span>시차</span><strong>${estimate.country.timeDiff}</strong></div>
+        <div class="country-info-box"><span>대표 명소</span><strong>${estimate.country.highlights}</strong></div>
+        <div class="country-info-box"><span>즐길거리</span><strong>${estimate.country.fun}</strong></div>
+      `;
+      $("#riskInsight").textContent = `최근 환율 변동성이 확대되고 있어 분할 환전을 고려하는 것이 좋습니다. ${estimate.country.risk}`;
+      $("#analysisComment").textContent = estimate.gap > 0
+        ? `현재 예산 중간값 기준 약 ${wonMan(estimate.gap)}의 추가 재원 준비가 필요합니다. 출국 전 저축형 상품과 송금 예약 상품을 우선 비교하세요.`
+        : `현재 예산 구간은 예상 비용을 대체로 충족합니다. 남는 외화와 카드 수수료 관리 중심으로 상품을 비교하는 것이 좋습니다.`;
+      renderChart();
+    }
+
+    function scoreProduct(product) {
+      const estimate = calculateEstimate();
+      let score = product.scoreBase;
+      if (product.category === "출국 전" && estimate.gap > 0) score += 8;
+      if (product.category === "체류 중" && ["working", "language"].includes(answers.purpose)) score += 7;
+      if (product.category === "송금 관리" && longStays.includes(answers.duration)) score += 7;
+      if (product.category === "귀국 후 외화 관리" && veryLongStays.includes(answers.duration)) score += 8;
+      if (answers.country === "usa" || answers.country === "uk") score += 3;
+      return Math.min(98, score);
+    }
+
+    function setRecommendView(v) { recommendView = v; renderRecommend(); }
+    function toggleShowAll()    { showAllProducts = !showAllProducts; renderRecommend(); }
+
+    function renderRecommend() {
+      $("#categoryGrid").innerHTML = productCategories.map(([name, desc]) =>
+        `<article class="card category-card"><h3>${name}</h3><span>${desc}</span></article>`
+      ).join("");
+
+      const isReal = showAllProducts;
+      const source = isReal
+        ? realProducts.map(p => ({ ...p, score: scoreRealProduct(p) })).sort((a, b) => b.score - a.score)
+        : products.map(p => ({ ...p, score: scoreProduct(p) })).sort((a, b) => b.score - a.score);
+
+      const norm = source.map(p => ({
+        id:       p.id,
+        name:     p.name,
+        bank:     p.bank,
+        tag:      isReal ? p.type : p.category,
+        bullets:  isReal ? p.highlights : p.benefits,
+        target:   isReal ? null : p.target,
+        saving:   isReal ? null : p.saving,
+        notFor:   p.notFor,
+        exchange: p.exchange,
+        cardFee:  p.cardFee,
+        atm:      p.atm,
+        remit:    p.remit,
+        duration: p.duration,
+        score:    p.score,
+        isReal
+      }));
+
+      const toggleBar = `
+        <div class="view-toggle-bar reveal">
+          <div class="view-btns">
+            <button class="view-btn ${recommendView==="card"?"active":""}"  onclick="setRecommendView('card')">카드형</button>
+            <button class="view-btn ${recommendView==="list"?"active":""}"  onclick="setRecommendView('list')">목록형</button>
+            <button class="view-btn ${recommendView==="table"?"active":""}" onclick="setRecommendView('table')">비교표</button>
+          </div>
+          <button class="show-all-toggle ${showAllProducts?"active":""}" onclick="toggleShowAll()">
+            ${showAllProducts ? "맞춤 추천만 보기" : "전체 상품 보기 (" + realProducts.length + "개)"}
+          </button>
+        </div>`;
+
+      let contentHtml = "";
+
+      if (recommendView === "card") {
+        contentHtml = `<div class="product-grid">${norm.map(p => `
+          <article class="card product-card reveal" ${!p.isReal ? `data-product="${p.id}" tabindex="0" role="button"` : ""}>
+            <div class="product-top">
+              <div>
+                ${p.isReal ? `<span class="real-product-badge">${p.bank}</span>` : ""}
+                <h3 ${p.isReal ? 'style="margin-top:6px;"' : ""}>${p.name}</h3>
+                <span class="product-type">${p.tag}</span>
+              </div>
+              <span class="score">${p.score}% 매칭</span>
+            </div>
+            ${p.target ? `<p style="color:var(--muted);font-weight:700;margin-bottom:8px;">추천 대상: ${p.target}</p>` : ""}
+            <ul class="benefit-list">${p.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+            <div class="product-meta">
+              <div class="mini-stat"><span>환전 우대</span><strong>${p.exchange}</strong></div>
+              <div class="mini-stat"><span>해외결제 수수료</span><strong>${p.cardFee}</strong></div>
+              <div class="mini-stat"><span>ATM 출금</span><strong>${p.atm}</strong></div>
+              <div class="mini-stat"><span>해외송금</span><strong>${p.remit}</strong></div>
+            </div>
+            <div class="not-for">비추천 대상: ${p.notFor}</div>
+            ${p.saving ? `<div class="actions" style="margin-top:14px;"><span class="btn secondary">자세히 보기</span></div>` : ""}
+          </article>`).join("")}</div>`;
+
+      } else if (recommendView === "list") {
+        contentHtml = `<div class="card recommend-list-view">${norm.map(p => `
+          <div class="recommend-list-item" ${!p.isReal ? `data-product="${p.id}"` : ""}>
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+              <span class="score" style="flex-shrink:0;font-size:13px;">${p.score}%</span>
+              <div style="min-width:0;">
+                <strong style="color:var(--ink);font-size:15px;display:block;">${p.name}</strong>
+                <div class="rec-list-meta">
+                  <span class="product-type" style="font-size:11px;">${p.tag}</span>
+                  <span style="color:var(--muted);font-size:12px;font-weight:800;">${p.bank}</span>
+                </div>
+              </div>
+            </div>
+            <div class="rec-list-fees">
+              <span>환전 ${p.exchange}</span>
+              <span>수수료 ${p.cardFee}</span>
+              <span>ATM ${p.atm}</span>
+            </div>
+          </div>`).join("")}</div>`;
+
+      } else {
+        contentHtml = `<div class="card table-wrap reveal">
+          <table>
+            <thead><tr>
+              <th>상품명</th><th>구분</th><th>환전 우대</th>
+              <th>해외결제 수수료</th><th>ATM 출금</th><th>해외송금</th><th>추천 기간</th>
+            </tr></thead>
+            <tbody>${norm.map(p => `
+              <tr>
+                <td><strong>${p.name}</strong><br><span style="color:var(--muted);font-size:12px;">${p.bank}</span></td>
+                <td>${p.tag}</td>
+                <td>${p.exchange}</td>
+                <td>${p.cardFee}</td>
+                <td>${p.atm}</td>
+                <td>${p.remit}</td>
+                <td>${p.duration}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`;
+      }
+
+      $("#recommendList").innerHTML = toggleBar + contentHtml;
+      revealVisible();
+    }
+
+    function renderDetail() {
+      const product = products.find(item => item.id === selectedProductId) || products[0];
+      const score = scoreProduct(product);
+      $("#detailContent").innerHTML = `
+        <section class="card detail-hero reveal is-visible">
+          <span class="eyebrow" style="background:rgba(255,255,255,0.18);color:#D6EEFF;border-color:rgba(255,255,255,0.30);">Product Detail</span>
+          <h2>${product.name}</h2>
+          <p>${recommendReason(product)}</p>
+          <div class="actions"><span class="score">${score}% 매칭</span></div>
+        </section>
+        <div class="detail-grid">
+          <article class="card product-card reveal is-visible">
+            <h3>주요 혜택</h3>
+            <ul class="benefit-list">${product.benefits.map(item => `<li>${item}</li>`).join("")}</ul>
+            <div class="product-meta">
+              <div class="mini-stat"><span>추천 대상</span><strong>${product.target}</strong></div>
+              <div class="mini-stat"><span>비추천 대상</span><strong>${product.notFor}</strong></div>
+              <div class="mini-stat"><span>예상 절약 금액</span><strong>${product.saving}</strong></div>
+              <div class="mini-stat"><span>추천 체류 기간</span><strong>${product.duration}</strong></div>
+            </div>
+          </article>
+          <article class="card product-card reveal is-visible">
+            <h3>수수료 · 환전 조건</h3>
+            <div class="product-meta">
+              <div class="mini-stat"><span>환전 우대율</span><strong>${product.exchange}</strong></div>
+              <div class="mini-stat"><span>해외결제 수수료</span><strong>${product.cardFee}</strong></div>
+              <div class="mini-stat"><span>ATM 출금</span><strong>${product.atm}</strong></div>
+              <div class="mini-stat"><span>해외송금</span><strong>${product.remit}</strong></div>
+            </div>
+            <div class="notice">상품 조건은 가상 비교 데이터입니다. 실제 가입 전에는 수수료, 우대 조건, 이용 한도를 반드시 확인해야 합니다.</div>
+          </article>
+        </div>
+      `;
+    }
+
+    function recommendReason(product) {
+      const estimate = calculateEstimate();
+      if (product.category === "출국 전" && estimate.gap > 0) return "예상 비용 대비 예산 부족 구간이 있어 출국 전 목표 금액 관리가 중요합니다.";
+      if (product.category === "송금 관리" && longStays.includes(answers.duration)) return "체류 기간이 길어 학비와 월세 송금 횟수를 줄이는 전략이 유리합니다.";
+      if (product.category === "체류 중") return "현지 결제와 생활비 관리 비중이 커 해외 수수료 절감 효과를 기대할 수 있습니다.";
+      return "귀국 이후 남은 외화와 자동결제 리스크를 정리하는 데 적합합니다.";
+    }
+
+    function renderTips() {
+      $("#tipsGrid").innerHTML = tips.map(([title, body], index) => `
+        <article class="card tip-card reveal">
+          <span class="tip-badge">TIP ${index + 1}</span>
+          <h3>${title}</h3>
+          <p>${body}</p>
+        </article>
+      `).join("");
+      revealVisible();
+    }
+
+    function renderChart() {
+      const canvas = $("#costChart");
+      if (!canvas || !window.Chart) return;
+      const data = {
+        labels: ["미국", "캐나다", "호주", "영국"],
+        datasets: [{
+          label: "평균 비용(만원)",
+          data: [3200, 2200, 2500, 3400],
+          backgroundColor: ["#3B80B8", "#5A9FD4", "#82BFED", "#4D90C4"],
+          borderRadius: 8
+        }]
+      };
+      if (costChart) costChart.destroy();
+      costChart = new Chart(canvas, {
+        type: "bar",
+        data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: "#2D4F6C", font: { weight: "700" } } },
+            y: { beginAtZero: true, grid: { color: "rgba(90,159,212,0.10)" }, ticks: { callback: value => `${value}만원`, color: "#7A9DB8" } }
+          }
+        }
+      });
+    }
+
+    function renderExchange() {
+      const now = new Date();
+      $("#exchangeTime").textContent = now.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const current = fxRates[fxIndex % fxRates.length];
+      const delta = (Math.random() - 0.5) * (current.code === "JPY" ? 1.4 : 3.2);
+      const rate = current.base + delta;
+      const up = delta >= 0;
+      $("#exchangeMain").innerHTML = `
+        <span class="pair">${current.pair}</span>
+        <strong class="rate">${rate.toFixed(2)}</strong>
+        <span class="trend ${up ? "up" : "down"}">${up ? "▲" : "▼"} ${Math.abs(delta).toFixed(2)} 실시간 변동</span>
+      `;
+      $("#rateList").innerHTML = fxRates.map(item => {
+        const smallDelta = (Math.random() - 0.5) * 1.2;
+        return `<div class="rate-chip"><span>${item.pair}</span><strong>${(item.base + smallDelta).toFixed(2)}</strong></div>`;
+      }).join("");
+      fxIndex += 1;
+    }
+
+    function revealVisible() {
+      $$(".reveal").forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 40) el.classList.add("is-visible");
+      });
+    }
+
+    /* ===== 상담 모드 전환 ===== */
+    function showConsultModeSelector() {
+      consultMode = null;
+      const sel = document.getElementById("consultModeSelector");
+      const main = document.getElementById("consultMain");
+      const subtext = document.getElementById("consultSubtext");
+      if (sel) sel.style.display = "grid";
+      if (main) main.style.display = "none";
+      if (subtext) subtext.textContent = "원하는 상담 유형을 선택해 주세요.";
+    }
+
+    function setConsultMode(mode) {
+      consultMode = mode;
+      const sel = document.getElementById("consultModeSelector");
+      const main = document.getElementById("consultMain");
+      const subtext = document.getElementById("consultSubtext");
+      if (sel) sel.style.display = "none";
+      if (main) { main.style.display = "grid"; }
+      if (subtext) subtext.textContent = mode === "estimate"
+        ? "7단계로 출국 전 금융 프로필을 만듭니다."
+        : "5단계로 맞춤 금융상품을 찾아드립니다.";
+      if (mode === "estimate") {
+        currentStep = 0;
+        renderQuestion();
+        renderPreview();
+      } else {
+        bankCurrentStep = 0;
+        Object.assign(bankAnswers, { bank:"", overseasPurpose:"", overseasDuration:"", mainUse:"", monthlySpend:"" });
+        renderBankQuestion();
+        renderBankPreview();
+      }
+      setTimeout(revealVisible, 50);
+    }
+
+    /* ===== 맞춤 금융상품 찾기 상담 ===== */
+    function getBankOptionDesc(key, value) {
+      const m = {
+        bank: { kb:"주택청약·KB Pay", shinhan:"SOL트래블 특화", woori:"WON뱅킹", hana:"트래블로그 특화",
+                nh:"NH페이·농협", ibk:"외화·기업 특화", kakao:"인터넷 전문은행", toss:"인터넷 전문은행", other:"" },
+        mainUse: { card:"카드 결제 중심", cash:"ATM 인출 중심", remit:"정기 송금 중심", mixed:"결제+인출 병행" }
+      };
+      return m[key]?.[value] || "";
+    }
+
+    function renderBankQuestion() {
+      const step = bankSteps[bankCurrentStep];
+      const percent = Math.round(((bankCurrentStep + 1) / bankSteps.length) * 100);
+      $("#stepLabel").textContent = `Step ${bankCurrentStep + 1} / ${bankSteps.length}`;
+      $("#progressText").textContent = `${percent}%`;
+      $("#progressFill").style.width = `${percent}%`;
+      $("#questionTitle").textContent = step.title;
+      $("#optionGrid").innerHTML = "";
+      $("#dateArea").innerHTML = "";
+
+      $("#optionGrid").className = step.options.length > 6 ? "option-grid option-grid--wide" : "option-grid";
+      $("#optionGrid").innerHTML = step.options.map(([value, label]) => `
+        <button class="option-card ${bankAnswers[step.key] === value ? "selected" : ""}" data-bank-choice="${value}">
+          <strong>${label}</strong>
+          <i class="check">✓</i>
+        </button>`
+      ).join("");
+
+      $$("#optionGrid [data-bank-choice]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          bankAnswers[step.key] = btn.dataset.bankChoice;
+          renderBankPreview();
+          if (bankCurrentStep < bankSteps.length - 1) {
+            bankCurrentStep += 1;
+            renderBankQuestion();
+          } else {
+            showPage("productResult");
+          }
+        });
+      });
+
+      $("#prevBtn").disabled = bankCurrentStep === 0;
+    }
+
+    function renderBankPreview() {
+      const bankL = { kb:"KB국민", shinhan:"신한", woori:"우리", hana:"하나", nh:"농협", ibk:"IBK기업", kakao:"카카오뱅크", toss:"토스뱅크", other:"기타" };
+      const purposeL = { travel:"여행·출장", language:"어학연수·유학", working:"워킹홀리데이", longterm:"장기 거주" };
+      const durL = { short:"2주 미만", mid:"1~3개월", long:"3~6개월", verylong:"6개월 이상" };
+      const useL = { card:"카드 결제", cash:"현금 인출", remit:"정기 송금", mixed:"결제+인출" };
+      const spendL = { low:"50만원 미만", mid:"50~150만원", high:"150~300만원", veryhigh:"300만원 이상" };
+
+      const rows = [
+        ["주거래은행", bankL[bankAnswers.bank] || "미선택", 0],
+        ["해외 목적", purposeL[bankAnswers.overseasPurpose] || "미선택", 1],
+        ["체류 기간", durL[bankAnswers.overseasDuration] || "미선택", 2],
+        ["사용 방식", useL[bankAnswers.mainUse] || "미선택", 3],
+        ["월 지출", spendL[bankAnswers.monthlySpend] || "미선택", 4]
+      ];
+      $("#answerPreview").innerHTML = rows.map(([key, value, idx]) =>
+        `<div class="answer-row answer-row--link" data-bank-step="${idx}"><span>${key}</span><strong>${value}</strong></div>`
+      ).join("");
+    }
+
+    function scoreRealProduct(p) {
+      let s = p.scoreBase;
+      if (p.bankKey === bankAnswers.bank) s += 10;
+      if (p.bestFor.includes(bankAnswers.overseasPurpose)) s += 8;
+      const use = bankAnswers.mainUse;
+      if (use === "remit" && p.type === "해외송금") s += 12;
+      if (use === "remit" && p.type === "외화예금") s += 6;
+      if ((use === "card" || use === "mixed") && p.type === "체크카드") s += 8;
+      if (use === "cash" && p.bestFor.includes("cash")) s += 8;
+      if (use === "cash" && p.atm !== "해당 없음" && p.atm !== "미지원") s += 4;
+      const dur = bankAnswers.overseasDuration;
+      if (["verylong","long"].includes(dur) && (p.duration.includes("장기") || p.duration === "모든 기간")) s += 5;
+      if (dur === "short" && p.duration.includes("단기")) s += 3;
+      return Math.min(99, s);
+    }
+
+    function renderProductResult() {
+      const bankL   = { kb:"KB국민은행", shinhan:"신한은행", woori:"우리은행", hana:"하나은행", nh:"농협은행", ibk:"IBK기업은행", kakao:"카카오뱅크", toss:"토스뱅크", other:"기타" };
+      const purposeL = { travel:"여행·출장", language:"어학연수·유학", working:"워킹홀리데이", longterm:"장기 거주" };
+      const durL    = { short:"2주 미만", mid:"1~3개월", long:"3~6개월", verylong:"6개월 이상" };
+      const useL    = { card:"카드 결제", cash:"현금 인출", remit:"정기 송금", mixed:"결제+인출 혼합" };
+
+      const ranked = realProducts.map(p => ({ ...p, score: scoreRealProduct(p) })).sort((a, b) => b.score - a.score);
+
+      const summaryEl = $("#bankSummaryBox");
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <h3>상담 결과 요약</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:12px;">
+            <div class="mini-stat"><span>주거래은행</span><strong>${bankL[bankAnswers.bank] || "기타"}</strong></div>
+            <div class="mini-stat"><span>해외 목적</span><strong>${purposeL[bankAnswers.overseasPurpose] || "미선택"}</strong></div>
+            <div class="mini-stat"><span>체류 기간</span><strong>${durL[bankAnswers.overseasDuration] || "미선택"}</strong></div>
+            <div class="mini-stat"><span>사용 방식</span><strong>${useL[bankAnswers.mainUse] || "미선택"}</strong></div>
+          </div>
+          <div class="notice" style="margin-top:12px;">실제 출시 상품 정보를 기반으로 추천합니다. 가입 전 최신 조건을 반드시 확인하세요.</div>`;
+      }
+
+      const gridEl = $("#productResultGrid");
+      if (gridEl) {
+        gridEl.innerHTML = ranked.slice(0, 4).map(p => `
+          <article class="card product-card reveal">
+            <div class="product-top">
+              <div>
+                <span class="real-product-badge">${p.bank}</span><span class="bank-type-tag">${p.type}</span>
+                <h3 style="margin-top:8px;">${p.name}</h3>
+              </div>
+              <span class="score">${p.score}% 적합</span>
+            </div>
+            <ul class="benefit-list">${p.highlights.map(h => `<li>${h}</li>`).join("")}</ul>
+            <div class="product-meta">
+              <div class="mini-stat"><span>환전 우대</span><strong>${p.exchange}</strong></div>
+              <div class="mini-stat"><span>해외결제 수수료</span><strong>${p.cardFee}</strong></div>
+              <div class="mini-stat"><span>ATM 출금</span><strong>${p.atm}</strong></div>
+              <div class="mini-stat"><span>해외송금</span><strong>${p.remit}</strong></div>
+            </div>
+            <div class="not-for">비추천: ${p.notFor}</div>
+          </article>`).join("");
+        revealVisible();
+      }
+    }
+
+    window.addEventListener("scroll", revealVisible, { passive: true });
+    setInterval(renderExchange, 3000);
+    fetchLiveRates();                        // 페이지 로드 시 즉시 실시간 환율 fetch
+    setInterval(fetchLiveRates, 30 * 60 * 1000); // 30분마다 재갱신
+
+    function renderAll() {
+      renderExchange();
+      showConsultModeSelector();
+      renderEstimate();
+      renderRecommend();
+      renderTips();
+      revealVisible();
+    }
+
+    /* =====================================================
+       포트폴리오 시연용 localStorage 인증 시스템
+       -------------------------------------------------------
+       실제 보안이 적용되지 않습니다. 포트폴리오 데모 전용입니다.
+       실서비스에서는 Firebase, Supabase 등 서버 인증을 사용하세요.
+       - 계정 정보: localStorage "fintrip_accounts" (이메일 키)
+       - 세션: localStorage "fintrip_session" (로그아웃 시 삭제)
+       - 여정 데이터: localStorage "fintrip_journeys_{uid}"
+       ===================================================== */
+
+    let currentUser = null;
+    let authPendingCallback = null;
+    let currentAuthTab = "login";
+
+    function getAccounts() {
+      try { return JSON.parse(localStorage.getItem("fintrip_accounts") || "{}"); } catch (e) { return {}; }
+    }
+    function saveAccounts(accounts) {
+      localStorage.setItem("fintrip_accounts", JSON.stringify(accounts));
+    }
+
+    function restoreSession() {
+      try {
+        const session = JSON.parse(localStorage.getItem("fintrip_session") || "null");
+        if (session && session.uid && session.email) {
+          currentUser = session;
+        }
+      } catch (e) { /* 세션 없음 */ }
+      updateAuthUI(currentUser);
+    }
+
+    function updateAuthUI(user) {
+      const loginBtn  = $("#loginNavBtn");
+      const logoutBtn = $("#logoutBtn");
+      const userChip  = $("#userChip");
+      const mypageBtn = $("#mypageNavBtn");
+      if (user) {
+        if (loginBtn)  loginBtn.style.display  = "none";
+        if (logoutBtn) logoutBtn.style.display = "";
+        if (userChip) {
+          userChip.style.display = "flex";
+          const email = user.email || "";
+          $("#userAvatar").textContent = email.charAt(0).toUpperCase();
+          $("#userEmailLabel").textContent = email.length > 16 ? email.slice(0, 14) + "…" : email;
+        }
+        if (mypageBtn) mypageBtn.style.display = "";
+      } else {
+        if (loginBtn)  loginBtn.style.display  = "";
+        if (logoutBtn) logoutBtn.style.display = "none";
+        if (userChip)  userChip.style.display  = "none";
+        if (mypageBtn) mypageBtn.style.display = "none";
+      }
+      updateEstimateSaveBanner();
+      updateProductSaveBanner();
+    }
+
+    /* ===== 인증 모달 ===== */
+    function showAuthModal(pendingCb) {
+      if (typeof pendingCb === "function") authPendingCallback = pendingCb;
+      const overlay = $("#authOverlay");
+      if (overlay) overlay.classList.remove("hidden");
+      setTimeout(() => { const el = $("#authEmail"); if (el) el.focus(); }, 100);
+    }
+
+    function hideAuthModal() {
+      const overlay = $("#authOverlay");
+      if (overlay) overlay.classList.add("hidden");
+      clearAuthError();
+    }
+
+    function switchAuthTab(tab) {
+      currentAuthTab = tab;
+      const loginTab  = $("#tabLogin");
+      const signupTab = $("#tabSignup");
+      const submitBtn = $("#authSubmitBtn");
+      if (loginTab)  loginTab.classList.toggle("active", tab === "login");
+      if (signupTab) signupTab.classList.toggle("active", tab === "signup");
+      if (submitBtn) submitBtn.textContent = tab === "login" ? "로그인" : "회원가입";
+      clearAuthError();
+    }
+
+    function showAuthError(msg) {
+      const el = $("#authError");
+      if (el) { el.textContent = msg; el.classList.add("visible"); }
+    }
+
+    function clearAuthError() {
+      const el = $("#authError");
+      if (el) { el.textContent = ""; el.classList.remove("visible"); }
+    }
+
+    function handleEmailAuth() {
+      const email    = $("#authEmail").value.trim();
+      const password = $("#authPassword").value;
+      if (!email || !password) { showAuthError("이메일과 비밀번호를 입력해 주세요."); return; }
+      if (password.length < 6) { showAuthError("비밀번호는 6자 이상이어야 합니다."); return; }
+
+      const accounts = getAccounts();
+
+      if (currentAuthTab === "login") {
+        const account = accounts[email];
+        if (!account)                    { showAuthError("등록된 이메일이 없습니다."); return; }
+        if (account.password !== password) { showAuthError("비밀번호가 틀렸습니다."); return; }
+        currentUser = { uid: account.uid, email };
+      } else {
+        if (accounts[email]) { showAuthError("이미 사용 중인 이메일입니다."); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAuthError("이메일 형식이 올바르지 않습니다."); return; }
+        const uid = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        accounts[email] = { uid, password };
+        saveAccounts(accounts);
+        currentUser = { uid, email };
+      }
+
+      localStorage.setItem("fintrip_session", JSON.stringify(currentUser));
+      updateAuthUI(currentUser);
+      hideAuthModal();
+
+      if (authPendingCallback) {
+        const cb = authPendingCallback;
+        authPendingCallback = null;
+        cb();
+      }
+    }
+
+    function handleGoogleAuth() {
+      showAuthError("포트폴리오 데모에서는 Google 로그인을 지원하지 않습니다. 이메일로 가입해 주세요.");
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      localStorage.removeItem("fintrip_session");
+      updateAuthUI(null);
+      showPage("home");
+    }
+
+    /* ===== 여정 저장 배너 ===== */
+    function updateEstimateSaveBanner() {
+      const banner = $("#estimateSaveBanner");
+      if (!banner) return;
+      if (currentUser) {
+        banner.innerHTML = `<div class="save-banner"><p>📌 이 분석 결과를 내 여정으로 저장하시겠어요?</p><button class="btn" onclick="saveJourney('estimate')" style="white-space:nowrap;flex-shrink:0;">여정 저장</button></div>`;
+      } else {
+        banner.innerHTML = `<div class="save-banner guest"><p>💡 로그인하면 이 결과를 '내 여정'에 저장할 수 있어요</p><button class="btn secondary" onclick="showAuthModal(()=>saveJourney('estimate'))" style="white-space:nowrap;flex-shrink:0;">로그인하고 저장</button></div>`;
+      }
+    }
+
+    function updateProductSaveBanner() {
+      const banner = $("#productSaveBanner");
+      if (!banner) return;
+      if (currentUser) {
+        banner.innerHTML = `<div class="save-banner"><p>📌 이 추천 결과를 내 여정으로 저장하시겠어요?</p><button class="btn" onclick="saveJourney('product')" style="white-space:nowrap;flex-shrink:0;">여정 저장</button></div>`;
+      } else {
+        banner.innerHTML = `<div class="save-banner guest"><p>💡 로그인하면 이 결과를 '내 여정'에 저장할 수 있어요</p><button class="btn secondary" onclick="showAuthModal(()=>saveJourney('product'))" style="white-space:nowrap;flex-shrink:0;">로그인하고 저장</button></div>`;
+      }
+    }
+
+    /* ===== 여정 저장 (localStorage) ===== */
+    function getJourneys(uid) {
+      try { return JSON.parse(localStorage.getItem("fintrip_journeys_" + uid) || "[]"); } catch (e) { return []; }
+    }
+    function saveJourneys(uid, journeys) {
+      localStorage.setItem("fintrip_journeys_" + uid, JSON.stringify(journeys));
+    }
+
+    function saveJourney(type) {
+      if (!currentUser) return;
+      const journeys = getJourneys(currentUser.uid);
+      const num  = journeys.length + 1;
+      const name = "여정" + num;
+      const data = { id: "j_" + Date.now(), name, type, uid: currentUser.uid, createdAt: new Date().toISOString() };
+      if (type === "estimate") {
+        const est = calculateEstimate();
+        data.answers = { ...answers };
+        data.summary = {
+          country:   countryData[answers.country]?.label  || answers.country,
+          duration:  durationData[answers.duration]?.label || answers.duration,
+          purpose:   purposeData[answers.purpose]?.label  || answers.purpose,
+          totalCost: est.total,
+          budget:    budgetData[answers.budget]?.label    || answers.budget
+        };
+      } else {
+        data.bankAnswers = { ...bankAnswers };
+        const purposeL = { travel:"여행·출장", language:"어학연수·유학", working:"워킹홀리데이", longterm:"장기 거주" };
+        const durL     = { short:"2주 미만", mid:"1~3개월", long:"3~6개월", verylong:"6개월 이상" };
+        data.summary = {
+          bank:             bankAnswers.bank,
+          overseasPurpose:  purposeL[bankAnswers.overseasPurpose] || bankAnswers.overseasPurpose,
+          overseasDuration: durL[bankAnswers.overseasDuration]    || bankAnswers.overseasDuration,
+          mainUse:          bankAnswers.mainUse
+        };
+      }
+      journeys.push(data);
+      saveJourneys(currentUser.uid, journeys);
+      showToast("✓ '" + name + "'(으)로 저장되었습니다");
+    }
+
+    function showToast(msg) {
+      const toast = document.createElement("div");
+      toast.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 20px;background:linear-gradient(135deg,#3B80B8,#5A9FD4);color:white;border-radius:10px;font-weight:700;font-size:14px;z-index:300;box-shadow:0 8px 24px rgba(59,128,184,0.30);animation:fadeUp 0.3s ease both;white-space:nowrap;";
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    /* ===== 마이페이지 렌더링 ===== */
+    function renderMyPage() {
+      const listEl = $("#journeyList");
+      if (!listEl) return;
+      if (!currentUser) {
+        listEl.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔒</div><p style="font-size:16px;font-weight:800;color:var(--ink);margin-bottom:8px;">로그인이 필요합니다</p><p>로그인하면 저장한 여정을 확인할 수 있어요</p><div style="margin-top:20px;"><button class="btn" onclick="showAuthModal()">로그인하기</button></div></div>`;
+        return;
+      }
+      const journeys = getJourneys(currentUser.uid).slice().reverse();
+      if (journeys.length === 0) {
+        listEl.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🗺️</div><p style="font-size:16px;font-weight:800;color:var(--ink);margin-bottom:8px;">저장된 여정이 없어요</p><p>상담을 완료한 뒤 결과 화면에서 '여정 저장' 버튼을 눌러 보세요</p><div style="margin-top:20px;"><button class="btn" onclick="showPage('consult')">상담 시작하기</button></div></div>`;
+        return;
+      }
+      listEl.innerHTML = journeys.map(j => {
+        const date = j.createdAt ? new Date(j.createdAt).toLocaleDateString("ko-KR") : "날짜 미상";
+        const typeLabel = j.type === "estimate" ? "유학 견적 상담" : "금융상품 추천";
+        const typeClass = j.type === "estimate" ? "estimate" : "product";
+        let chips = "";
+        if (j.type === "estimate" && j.summary) {
+          chips = `<span class="journey-meta-chip">🌍 ${j.summary.country||""}</span><span class="journey-meta-chip">📅 ${j.summary.duration||""}</span><span class="journey-meta-chip">🎯 ${j.summary.purpose||""}</span><span class="journey-meta-chip">💰 ${j.summary.totalCost||0}만원 예상</span>`;
+        } else if (j.type === "product" && j.summary) {
+          chips = `<span class="journey-meta-chip">🏦 ${j.summary.bank||""}</span><span class="journey-meta-chip">✈️ ${j.summary.overseasPurpose||""}</span><span class="journey-meta-chip">📆 ${j.summary.overseasDuration||""}</span>`;
+        }
+        return `<article class="card journey-card" onclick="loadJourney('${j.id}','${j.type}')">
+          <div class="journey-top">
+            <div>
+              <span class="journey-type-badge ${typeClass}">${typeLabel}</span>
+              <h3 style="margin-top:8px;">${j.name}</h3>
+            </div>
+            <span class="journey-date">${date}</span>
+          </div>
+          <div class="journey-meta">${chips}</div>
+          <button class="journey-del" onclick="event.stopPropagation();deleteJourney('${j.id}','${j.name}')" title="삭제">×</button>
+        </article>`;
+      }).join("");
+    }
+
+    function loadJourney(journeyId) {
+      if (!currentUser) return;
+      const j = getJourneys(currentUser.uid).find(item => item.id === journeyId);
+      if (!j) return;
+      if (j.type === "estimate" && j.answers) {
+        Object.assign(answers, j.answers);
+        showPage("estimate");
+      } else if (j.type === "product" && j.bankAnswers) {
+        Object.assign(bankAnswers, j.bankAnswers);
+        showPage("productResult");
+      }
+    }
+
+    function deleteJourney(journeyId, name) {
+      if (!confirm("'" + name + "'을(를) 삭제하시겠어요?")) return;
+      const journeys = getJourneys(currentUser.uid).filter(j => j.id !== journeyId);
+      saveJourneys(currentUser.uid, journeys);
+      renderMyPage();
+    }
+
+    /* ===== 앱 초기화 ===== */
+    restoreSession();
+    renderAll();
+  </script>
+</body>
+</html>
